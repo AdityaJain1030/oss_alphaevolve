@@ -1,0 +1,46 @@
+# Configuration for the K_l-free independence-number search (Problem 2.7)
+# Goal: evolve a search algorithm that builds K_l-free graphs (max degree d)
+# minimizing  c(G) = alpha(G) * d / (n * ln d).
+max_iterations: 100
+checkpoint_interval: 10
+
+# LLM configuration.
+# Set the API key via the provider's env var (e.g. OPENAI_API_KEY) before running.
+# Swap api_base / model names to match your provider.
+llm:
+  primary_model: "gemini-2.5-flash-lite"
+  primary_model_weight: 0.8
+  secondary_model: "gemini-2.5-flash"
+  secondary_model_weight: 0.2
+  api_base: "https://generativelanguage.googleapis.com/v1beta/openai/"
+  temperature: 0.7
+  max_tokens: 16000
+  timeout: 120
+
+prompt:
+  system_message: >
+    You are an expert in extremal and probabilistic graph theory and in writing
+    efficient Python search/construction algorithms. You are attacking Problem 2.7:
+    for a fixed clique size l (>= 4), construct a K_l-free graph on n vertices with
+    maximum degree at most d whose independence number alpha(G) is as SMALL as
+    possible, i.e. that minimizes c(G) = alpha(G) * d / (n * ln d). Improve the
+    `build_graph(ell, n, d, rng)` function. The graph MUST stay K_ell-free and obey
+    the maximum-degree bound -- invalid graphs score zero. Consider structured
+    constructions (blow-ups, random-graph models with clique suppression, algebraic
+    / Ramsey-type constructions, local search) rather than only naive randomness.
+
+database:
+  population_size: 50
+  archive_size: 20
+  num_islands: 3
+  elite_selection_ratio: 0.2
+  exploitation_ratio: 0.7
+  similarity_threshold: 0.99
+
+evaluator:
+  timeout: 90
+  parallel_evaluations: 3
+
+# Evolution settings
+diff_based_evolution: true
+max_code_length: 20000
